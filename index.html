@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tajna Loteria Rodzinna</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      background: linear-gradient(135deg, #123c2d, #071d18);
+    }
+    .panel {
+      width: 100%;
+      max-width: 430px;
+      padding: 35px 25px;
+      text-align: center;
+      background: #173d30;
+      border: 1px solid #47745b;
+      border-radius: 18px;
+      box-shadow: 0 15px 45px #0005;
+    }
+    .tree { font-size: 48px; }
+    h1 { margin: 12px 0; }
+    p { color: #d7e8dc; line-height: 1.5; }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    input {
+      border: 1px solid #789786;
+      background: #fff;
+      color: #222;
+    }
+    button {
+      border: 0;
+      background: #d9b45b;
+      color: #17251c;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    #message { min-height: 24px; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="tree">🎄</div>
+    <h1>Tajna Loteria Rodzinna</h1>
+    <p>Wpisz swój adres e-mail. Wyślemy Ci indywidualny kod dostępu do Twojego losowania.</p>
+    <form id="loginForm">
+      <input
+        type="email"
+        id="email"
+        placeholder="Twój adres e-mail"
+        autocomplete="email"
+        required
+      >
+      <button type="submit">Wyślij mi kod</button>
+    </form>
+    <p id="message"></p>
+  </main>
+  <script>
+    // Podłączymy tutaj bezpieczny serwer w kolejnym etapie.
+    document.getElementById("loginForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+      document.getElementById("message").textContent =
+        "System logowania jest jeszcze konfigurowany.";
+    });
+  </script>
+</body>
+</html>
