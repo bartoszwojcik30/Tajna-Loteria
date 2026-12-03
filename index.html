@@ -1,82 +1,164 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tajna Loteria Rodzinna</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      color: #fff;
-      background: linear-gradient(135deg, #123c2d, #071d18);
-    }
-    .panel {
-      width: 100%;
-      max-width: 430px;
-      padding: 35px 25px;
-      text-align: center;
-      background: #173d30;
-      border: 1px solid #47745b;
-      border-radius: 18px;
-      box-shadow: 0 15px 45px #0005;
-    }
-    .tree { font-size: 48px; }
-    h1 { margin: 12px 0; }
-    p { color: #d7e8dc; line-height: 1.5; }
-    input, button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 12px;
-      border-radius: 9px;
-      font-size: 16px;
-    }
-    input {
-      border: 1px solid #789786;
-      background: #fff;
-      color: #222;
-    }
-    button {
-      border: 0;
-      background: #d9b45b;
-      color: #17251c;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    #message { min-height: 24px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tajna Loteria Rodzinna 🎄</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:25px;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#073b2b,#126044);
+ font-family:Arial,sans-serif;color:#fff;
+}
+.card{
+ width:100%;max-width:430px;background:#fff;color:#183d2d;
+ padding:35px 25px;border-radius:20px;text-align:center;
+ box-shadow:0 12px 40px #0005;
+}
+h1{color:#17613e;font-size:27px}
+p{line-height:1.6}
+input{
+ width:100%;padding:14px;margin:9px 0;
+ border:1px solid #ccc;border-radius:9px;font-size:16px;
+}
+button{
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:9px;background:#17613e;
+ color:white;font-size:16px;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.6}
+.hidden{display:none}
+#message{margin-top:15px;overflow-wrap:anywhere}
+.result{
+ background:#e8f5ec;padding:22px;border-radius:12px;
+ margin-top:20px;
+}
+.result h2{color:#17613e;font-size:27px}
+</style>
 </head>
 <body>
-  <main class="panel">
-    <div class="tree">🎄</div>
-    <h1>Tajna Loteria Rodzinna</h1>
-    <p>Wpisz swój adres e-mail. Wyślemy Ci indywidualny kod dostępu do Twojego losowania.</p>
-    <form id="loginForm">
-      <input
-        type="email"
-        id="email"
-        placeholder="Twój adres e-mail"
-        autocomplete="email"
-        required
-      >
-      <button type="submit">Wyślij mi kod</button>
-    </form>
-    <p id="message"></p>
-  </main>
-  <script>
-    // Podłączymy tutaj bezpieczny serwer w kolejnym etapie.
-    document.getElementById("loginForm").addEventListener("submit", function(event) {
-      event.preventDefault();
-      document.getElementById("message").textContent =
-        "System logowania jest jeszcze konfigurowany.";
-    });
-  </script>
+<div class="card">
+<h1>🎄 Tajna Loteria Rodzinna 🎁</h1>
+<p>Witaj w naszej rodzinnej loterii prezentowej!</p>
+
+<div id="login">
+<p>Wpisz swój adres e-mail. Wyślemy Ci jednorazowy kod dostępu.</p>
+<input id="email" type="email" placeholder="Twój adres e-mail">
+<button id="send" onclick="sendCode()">Wyślij mi kod</button>
+</div>
+
+<div id="verification" class="hidden">
+<p>Wpisz 8-cyfrowy kod otrzymany na pocztę.</p>
+<input id="code" type="text" inputmode="numeric"
+ maxlength="8" placeholder="Kod z wiadomości e-mail">
+<button onclick="verifyCode()">Zaloguj się</button>
+</div>
+
+<div id="result" class="hidden">
+<div class="result">
+<p>🎁 Twoja wylosowana osoba to:</p>
+<h2 id="person"></h2>
+<p>Nie zdradzaj nikomu swojego wyniku!</p>
+</div>
+<button onclick="logout()">Wyloguj się</button>
+</div>
+
+<p id="message"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://oxszunuxcjxwupaiyhxp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_lWu3gaks9pbEnaxJfj0YpQ_SvfDmYKT";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function message(text){
+ document.getElementById("message").textContent=text;
+}
+
+async function sendCode(){
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ if(!email){message("Wpisz adres e-mail.");return;}
+
+ const button=document.getElementById("send");
+ button.disabled=true;
+ message("Wysyłanie kodu...");
+
+ const {error}=await db.auth.signInWithOtp({
+  email,
+  options:{shouldCreateUser:false}
+ });
+
+ button.disabled=false;
+
+ if(error){message("Błąd: "+error.message);return;}
+
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("verification").classList.remove("hidden");
+ message("Kod został wysłany. Sprawdź pocztę.");
+}
+
+async function verifyCode(){
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const token=document.getElementById("code").value.trim();
+
+ if(!token){message("Wpisz kod z wiadomości.");return;}
+
+ message("Sprawdzanie kodu...");
+
+ const {error}=await db.auth.verifyOtp({
+  email,
+  token,
+  type:"email"
+ });
+
+ if(error){message("Nieprawidłowy kod lub kod wygasł: "+error.message);return;}
+
+ await showResult();
+}
+
+async function showResult(){
+ const {data,error}=await db.rpc("get_my_draw");
+
+ if(error){
+  message("Nie udało się pobrać wyniku: "+error.message);
+  return;
+ }
+
+ if(!data){
+  message("Losowanie nie zostało jeszcze przeprowadzone. Spróbuj później.");
+  return;
+ }
+
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("verification").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("person").textContent=data;
+ message("");
+}
+
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("email").value="";
+ document.getElementById("code").value="";
+ message("Wylogowano.");
+}
+
+async function checkSession(){
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("verification").classList.add("hidden");
+  await showResult();
+ }
+}
+
+checkSession();
+</script>
 </body>
 </html>
